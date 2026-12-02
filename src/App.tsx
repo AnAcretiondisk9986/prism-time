@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type {
   AppSettings,
   CatalogAppDto,
@@ -14,6 +14,7 @@ import {
   fetchSettings,
   fetchSoftwareCatalog,
   saveSettings,
+  setAppZoom,
   toggleTracking,
 } from "./lib/ipc";
 import { AppDetailDrawer } from "./components/AppDetailDrawer";
@@ -31,11 +32,38 @@ import { TimelineView } from "./components/TimelineView";
 import { Titlebar } from "./components/Titlebar";
 import { WebInsightsView } from "./components/WebInsightsView";
 
+const ZOOM_STORAGE_KEY = "prismtime.ui_zoom";
+const MIN_ZOOM = 0.6;
+const MAX_ZOOM = 1.8;
+const ZOOM_STEP = 0.1;
+
+function clampZoom(val: number): number {
+  return Math.round(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, val)) * 10) / 10;
+}
+
+function loadInitialZoom(): number {
+  try {
+    const raw = window.localStorage.getItem(ZOOM_STORAGE_KEY);
+    if (raw) {
+      const parsed = Number.parseFloat(raw);
+      if (Number.isFinite(parsed)) {
+        return clampZoom(parsed);
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 1.0;
+}
+
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [range, setRange] = useState<RangeOption>("today");
   const [selectedDate, setSelectedDate] = useState<string>(() => formatDateISO(new Date()));
   const [demoMode, setDemoMode] = useState<boolean>(false);
+  const [zoomScale, setZoomScale] = useState<number>(loadInitialZoom);
+  const [zoomHudVisible, setZoomHudVisible] = useState<boolean>(false);
+  const zoomHudTimerRef = useRef<number | null>(null);
 
   const [settings, setSettings] = useState<AppSettings>({
     tracking_enabled: true,
@@ -76,6 +104,63 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", settings.theme);
   }, [settings.theme]);
+
+  // Apply & persist UI zoom scale
+  useEffect(() => {
+    void setAppZoom(zoomScale);
+    try {
+      window.localStorage.setItem(ZOOM_STORAGE_KEY, zoomScale.toFixed(1));
+    } catch {
+      // ignore storage errors
+    }
+  }, [zoomScale]);
+
+  const showZoomHud = useCallback(() => {
+    setZoomHudVisible(true);
+    if (zoomHudTimerRef.current !== null) {
+      window.clearTimeout(zoomHudTimerRef.current);
+    }
+    zoomHudTimerRef.current = window.setTimeout(() => {
+      setZoomHudVisible(false);
+      zoomHudTimerRef.current = null;
+    }, 1800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (zoomHudTimerRef.current !== null) {
+        window.clearTimeout(zoomHudTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Global Ctrl/Cmd + +/-/0 zoom shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+
+      const isZoomIn =
+        e.key === "+" || e.key === "=" || e.code === "Equal" || e.code === "NumpadAdd";
+      const isZoomOut =
+        e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract";
+      const isZoomReset = e.key === "0" || e.code === "Digit0" || e.code === "Numpad0";
+
+      if (!isZoomIn && !isZoomOut && !isZoomReset) return;
+
+      e.preventDefault();
+      if (isZoomReset) {
+        setZoomScale(1.0);
+      } else if (isZoomIn) {
+        setZoomScale((prev) => clampZoom(prev + ZOOM_STEP));
+      } else if (isZoomOut) {
+        setZoomScale((prev) => clampZoom(prev - ZOOM_STEP));
+      }
+      showZoomHud();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showZoomHud]);
 
   const loadAnalytics = useCallback(async () => {
     const dateParam = range === "custom" || range === "7d" || range === "30d" ? selectedDate : null;
@@ -282,6 +367,31 @@ export function App() {
           void loadAnalytics();
         }}
       />
+
+      {/* Subtle Floating Zoom Scale HUD */}
+      {zoomHudVisible && (
+        <div
+          className="fixed bottom-4 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg-surface)]/95 border border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] backdrop-blur-sm"
+          style={{ boxShadow: "var(--shadow-popover)" }}
+        >
+          <span className="font-medium text-[var(--text-secondary)]">缩放比例</span>
+          <span className="font-semibold tabular-nums text-[var(--accent)]">
+            {Math.round(zoomScale * 100)}%
+          </span>
+          {Math.round(zoomScale * 100) !== 100 && (
+            <button
+              type="button"
+              onClick={() => {
+                setZoomScale(1.0);
+                showZoomHud();
+              }}
+              className="pl-2 ml-0.5 border-l border-[var(--border-hairline)] text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              重置 (Ctrl+0)
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

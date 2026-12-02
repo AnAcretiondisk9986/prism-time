@@ -566,6 +566,7 @@ pub fn run() {
             commands::window_minimize,
             commands::window_toggle_maximize,
             commands::window_close_or_hide,
+            commands::window_set_zoom,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

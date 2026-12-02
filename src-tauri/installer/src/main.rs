@@ -13,8 +13,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows_registry::CURRENT_USER;
 
-const APP_VERSION: &str = "0.3.0";
-const APP_TITLE: &str = "澄镜 · PrismTime V0.3.0 安装程序";
+const APP_VERSION: &str = "0.3.1";
+const APP_TITLE: &str = "澄镜 · PrismTime V0.3.1 安装程序";
 const PAYLOAD_MAGIC: &[u8; 4] = b"PTI1";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 

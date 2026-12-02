@@ -29,6 +29,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 }) => {
   const [sessionFilter, setSessionFilter] = useState("");
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const isMultiDay = range === "7d" || range === "30d";
 
   const filteredSessions = useMemo(() => {
     const q = sessionFilter.trim().toLowerCase();
@@ -135,13 +136,15 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         </div>
       )}
 
-      {/* 24h Swimlane */}
-      <SessionSwimlaneChart
-        swimlanes={analytics.swimlanes}
-        daySegments={analytics.day_segments}
-        isToday={range === "today"}
-        onSelectApp={onSelectApp}
-      />
+      {/* 24h Swimlane (single-day ranges only) */}
+      {!isMultiDay && (
+        <SessionSwimlaneChart
+          swimlanes={analytics.swimlanes}
+          daySegments={analytics.day_segments}
+          isToday={range === "today"}
+          onSelectApp={onSelectApp}
+        />
+      )}
 
       {/* Period Rhythm + Multi-day Trend */}
       <PeriodRhythmChart

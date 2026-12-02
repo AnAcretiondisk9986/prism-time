@@ -34,6 +34,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onGoToTimeline,
   onGoToWeb,
 }) => {
+  const isMultiDay = range === "7d" || range === "30d";
   const showEmptyHint = !analytics.has_real_data && !analytics.demo_mode && analytics.total_secs < 10;
 
   return (
@@ -168,29 +169,38 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </div>
 
-      {/* 24-hour Swimlane / Period Band */}
-      <SessionSwimlaneChart
-        swimlanes={analytics.swimlanes}
-        daySegments={analytics.day_segments}
-        isToday={range === "today"}
-        onSelectApp={onSelectApp}
-      />
+      {/* 24-hour Swimlane / Period Band (single-day ranges only) */}
+      {!isMultiDay && (
+        <SessionSwimlaneChart
+          swimlanes={analytics.swimlanes}
+          daySegments={analytics.day_segments}
+          isToday={range === "today"}
+          onSelectApp={onSelectApp}
+        />
+      )}
 
-      {/* Hourly Distribution + Category Ring */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-7">
-          <HourlyStackedChart
-            hourly={analytics.hourly}
-            isSingleDay={range === "today" || range === "yesterday" || range === "custom"}
-          />
+      {/* Hourly Distribution (single-day only) + Category Ring */}
+      {isMultiDay ? (
+        <CategoryDonutChart
+          categories={analytics.categories}
+          totalSecs={analytics.total_secs}
+        />
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <div className="xl:col-span-7">
+            <HourlyStackedChart
+              hourly={analytics.hourly}
+              isSingleDay={!isMultiDay}
+            />
+          </div>
+          <div className="xl:col-span-5">
+            <CategoryDonutChart
+              categories={analytics.categories}
+              totalSecs={analytics.total_secs}
+            />
+          </div>
         </div>
-        <div className="xl:col-span-5">
-          <CategoryDonutChart
-            categories={analytics.categories}
-            totalSecs={analytics.total_secs}
-          />
-        </div>
-      </div>
+      )}
 
       {/* Top Software Usage Ranking */}
       <div className="card-surface p-5 flex flex-col gap-4">
@@ -259,7 +269,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       <p className="text-[11.5px] text-[var(--text-secondary)] truncate mt-0.5">
                         {app.description}
                       </p>
-                      {app.active_ranges_preview.length > 0 && (
+                      {!isMultiDay && app.active_ranges_preview.length > 0 && (
                         <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                           {app.active_ranges_preview.map((rng) => (
                             <span

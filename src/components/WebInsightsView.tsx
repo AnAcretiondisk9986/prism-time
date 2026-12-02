@@ -212,10 +212,11 @@ export const WebInsightsView: React.FC<WebInsightsViewProps> = ({
         </div>
       </div>
 
-      {/* Hourly Web Distribution + Category Ring & Browser Split */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+      {/* Hourly Web Distribution (single-day only) + Category Ring & Browser Split */}
+      <div className={isSingleDay ? "grid grid-cols-1 xl:grid-cols-12 gap-4" : ""}>
         {/* Left: 24h Hourly Web Category Chart */}
-        <div className="xl:col-span-7 card-surface p-5 flex flex-col gap-4 relative">
+        {isSingleDay && (
+          <div className="xl:col-span-7 card-surface p-5 flex flex-col gap-4 relative">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-[14px] font-semibold text-[var(--text-primary)] tracking-tight">
@@ -404,9 +405,12 @@ export const WebInsightsView: React.FC<WebInsightsViewProps> = ({
             )}
           </div>
         </div>
+        )}
 
         {/* Right: Web Category Ring & Browser Split */}
-        <div className="xl:col-span-5 card-surface p-5 flex flex-col gap-4">
+        <div
+          className={`${isSingleDay ? "xl:col-span-5 " : ""}card-surface p-5 flex flex-col gap-4`}
+        >
           <div>
             <h3 className="text-[14px] font-semibold text-[var(--text-primary)] tracking-tight">
               网页类别构成与浏览器载体
@@ -652,15 +656,16 @@ export const WebInsightsView: React.FC<WebInsightsViewProps> = ({
                             载体：{b}
                           </span>
                         ))}
-                        {site.active_ranges_preview.map((rng) => (
-                          <span
-                            key={rng}
-                            className="px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10.5px] tabular-nums text-[var(--text-secondary)]"
-                          >
-                            {rng}
-                          </span>
-                        ))}
-                        {site.active_ranges_preview.length === 0 && (
+                        {isSingleDay &&
+                          site.active_ranges_preview.map((rng) => (
+                            <span
+                              key={rng}
+                              className="px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10.5px] tabular-nums text-[var(--text-secondary)]"
+                            >
+                              {rng}
+                            </span>
+                          ))}
+                        {(!isSingleDay || site.active_ranges_preview.length === 0) && (
                           <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                             最近访问 {formatTimestampHm(site.last_seen_ts)}
                           </span>

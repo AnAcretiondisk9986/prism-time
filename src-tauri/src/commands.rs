@@ -793,3 +793,12 @@ pub fn window_close_or_hide(app: AppHandle, state: State<'_, Arc<SharedAppState>
         }
     }
 }
+
+#[tauri::command]
+pub fn window_set_zoom(app: AppHandle, zoom: f64) -> Result<(), String> {
+    let clamped = zoom.clamp(0.6, 1.8);
+    if let Some(win) = app.get_webview_window("main") {
+        win.set_zoom(clamped).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}

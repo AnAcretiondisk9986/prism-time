@@ -1,6 +1,6 @@
 [package]
 name = "prism-time"
-version = "0.3.0"
+version = "0.3.1"
 description = "PrismTime Windows screen time, browser insights and sync monitor"
 authors = ["PrismTime"]
 edition = "2021"

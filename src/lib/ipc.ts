@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
   AppCategory,
@@ -949,4 +950,21 @@ export async function toggleMaximizeAppWindow(): Promise<void> {
 export async function closeOrHideAppWindow(): Promise<void> {
   if (!isTauriRuntime()) return;
   await invoke("window_close_or_hide");
+}
+
+export async function setAppZoom(scaleFactor: number): Promise<void> {
+  const clamped = Math.round(Math.min(1.8, Math.max(0.6, scaleFactor)) * 10) / 10;
+  if (!isTauriRuntime()) {
+    document.documentElement.style.zoom = `${clamped}`;
+    return;
+  }
+  try {
+    await getCurrentWebview().setZoom(clamped);
+  } catch {
+    try {
+      await invoke("window_set_zoom", { zoom: clamped });
+    } catch {
+      document.documentElement.style.zoom = `${clamped}`;
+    }
+  }
 }

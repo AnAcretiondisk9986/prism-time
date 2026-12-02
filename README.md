@@ -3,8 +3,8 @@
   <h1>澄镜 · PrismTime</h1>
   <p>面向 Windows 平台的极简桌面屏幕使用时长、精确时段轨迹、网页浏览洞察与跨设备同步工具</p>
   <p>
-    <a href="https://github.com/AnAcretiondisk9986/prism-time/releases/tag/V0.3.0">
-      <img src="https://img.shields.io/badge/Version-V0.3.0-3D5AFE?style=flat-square" alt="Version V0.3.0" />
+    <a href="https://github.com/AnAcretiondisk9986/prism-time/releases/tag/V0.3.1">
+      <img src="https://img.shields.io/badge/Version-V0.3.1-3D5AFE?style=flat-square" alt="Version V0.3.1" />
     </a>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0F172A?style=flat-square" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2%20%2B%20React%2019-4F6BED?style=flat-square" alt="Rust + Tauri v2 + React 19" />
@@ -150,12 +150,12 @@
 
 ### 单文件安装包（推荐）
 
-1. 前往 [Releases (`V0.3.0`)](https://github.com/AnAcretiondisk9986/prism-time/releases/tag/V0.3.0) 下载单文件安装程序 **`PrismTime-V0.3.0-windows-x64-setup.exe`**。
+1. 前往 [Releases (`V0.3.1`)](https://github.com/AnAcretiondisk9986/prism-time/releases/tag/V0.3.1) 下载单文件安装程序 **`PrismTime-V0.3.1-windows-x64-setup.exe`**。
 2. 双击运行，按向导点击「确定」即可免管理员权限安装至 `%LOCALAPPDATA%\Programs\PrismTime`：
    - 自动创建桌面快捷方式与开始菜单入口；
    - 自动注册 Windows「设置 → 已安装的应用」标准卸载项；
    - 覆盖升级时自动保留您原有的 `%LOCALAPPDATA%\PrismTime` 历史记录与配置；
-   - 支持静默安装参数：`PrismTime-V0.3.0-windows-x64-setup.exe --silent`（可选 `--dir "D:\Apps\PrismTime"`）。
+   - 支持静默安装参数：`PrismTime-V0.3.1-windows-x64-setup.exe --silent`（可选 `--dir "D:\Apps\PrismTime"`）。
 3. 运行环境：Windows 10 / 11（64 位）及系统内置 Microsoft Edge WebView2 运行时。
 
 ---
@@ -184,7 +184,7 @@ cargo test --manifest-path .\src-tauri\Cargo.toml
 .\build-windows.ps1
 ```
 
-> 说明：项目内置 `src-tauri/tools/dlltool_shim.rs` 与 `src-tauri/vendor/tauri-winres`，可在纯 GNU Rust 工具链环境下零 MSVC 依赖一键产出主程序与单文件安装程序 `release\PrismTime-V0.3.0-windows-x64-setup.exe`。
+> 说明：项目内置 `src-tauri/tools/dlltool_shim.rs` 与 `src-tauri/vendor/tauri-winres`，可在纯 GNU Rust 工具链环境下零 MSVC 依赖一键产出主程序与单文件安装程序 `release\PrismTime-V0.3.1-windows-x64-setup.exe`。
 
 ---
 
@@ -202,6 +202,11 @@ cargo test --manifest-path .\src-tauri\Cargo.toml
 ---
 
 ## 版本记录
+
+### V0.3.1 (`0.3.1`)
+
+- **多日视图精简优化**：在「今日概览」「时段趋势」「网页洞察」切换至 **近 7 日 / 近 30 日** 统计区间时，自动隐藏单日 24 小时时段图谱、24 小时分时分布图及单日时段标签，并自适应扩展类别构成卡片宽度。
+- **界面缩放快捷键支持**：新增全局 `Ctrl` + `+` / `-`（含主键盘 `=` 与小键盘 `+/-`）调整界面显示比例（`60%`–`180%`，每次步进 `10%`），支持 `Ctrl + 0` 一键重置、右下角实时缩放比例浮标提示及本地记忆持久化；基于 Tauri 原生 WebView 缩放接口实现。
 
 ### V0.3.0 (`0.3.0`)
 

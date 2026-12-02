@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$version = "V0.3.0"
+$version = "V0.3.1"
 $targetRoot = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "$env:USERPROFILE\.cargo\target-prism" }
 $env:CARGO_TARGET_DIR = $targetRoot
 $toolsDir = "$targetRoot\tools"
